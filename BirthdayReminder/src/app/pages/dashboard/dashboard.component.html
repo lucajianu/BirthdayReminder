@@ -1,0 +1,75 @@
+<h1>Welcome back, {{ email }}</h1>
+
+<div *ngIf="loading" class="spinner-wrapper">
+  <mat-spinner diameter="48"></mat-spinner>
+</div>
+
+<ng-container *ngIf="!loading">
+  <!-- Upcoming birthdays banner -->
+  <section *ngIf="upcoming.length > 0">
+    <h2><mat-icon color="warn">notifications_active</mat-icon> Upcoming Birthdays (next 7 days)</h2>
+    <div class="cards-grid">
+      <mat-card *ngFor="let f of upcoming" class="birthday-card urgent">
+        <mat-card-header>
+          <mat-icon mat-card-avatar color="warn">cake</mat-icon>
+          <mat-card-title>{{ f.name }}</mat-card-title>
+          <mat-card-subtitle>
+            {{ f.birthDate | date:'MMMM d' }}
+            <mat-chip [color]="f.daysUntilBirthday === 0 ? 'warn' : 'accent'" highlighted>
+              {{ f.daysUntilBirthday === 0 ? 'Today!' : f.daysUntilBirthday + ' days' }}
+            </mat-chip>
+          </mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <p>💰 They gave you: <strong>{{ f.totalTheyGaveMe | currency }}</strong></p>
+          <p>🎁 You gave them: <strong>{{ f.totalIGaveThem | currency }}</strong></p>
+          <div *ngIf="f.gifts.length > 0" style="margin-top:8px;">
+            <span *ngFor="let g of f.gifts" style="display:block; font-size:12px; color:#666;">
+              {{ g.direction === 'TheyGaveMe' ? '↙' : '↗' }} {{ g.name }} — {{ g.estimatedValue | currency }}
+            </span>
+          </div>
+        </mat-card-content>
+        <mat-card-actions>
+          <a mat-button color="primary" [routerLink]="['/friends', f.id, 'edit']">Edit</a>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+  </section>
+
+  <section *ngIf="upcoming.length === 0">
+    <mat-card class="empty-card">
+      <mat-card-content>
+        <mat-icon>sentiment_satisfied</mat-icon>
+        <p>No birthdays in the next 7 days. Enjoy the peace!</p>
+      </mat-card-content>
+    </mat-card>
+  </section>
+
+  <!-- All friends summary -->
+  <section style="margin-top:32px;">
+    <div class="section-header">
+      <h2>All Friends ({{ friends.length }})</h2>
+      <a mat-raised-button color="primary" routerLink="/friends/new">
+        <mat-icon>person_add</mat-icon> Add Friend
+      </a>
+    </div>
+    <p *ngIf="friends.length === 0" style="color:#888;">
+      No friends added yet. <a routerLink="/friends/new">Add your first one!</a>
+    </p>
+    <div class="cards-grid" *ngIf="friends.length > 0">
+      <mat-card *ngFor="let f of friends" class="friend-card">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>person</mat-icon>
+          <mat-card-title>{{ f.name }}</mat-card-title>
+          <mat-card-subtitle>{{ f.birthDate | date:'MMMM d, yyyy' }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <p>In <strong>{{ f.daysUntilBirthday }}</strong> days</p>
+        </mat-card-content>
+        <mat-card-actions>
+          <a mat-button [routerLink]="['/friends', f.id, 'edit']">Edit</a>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+  </section>
+</ng-container>

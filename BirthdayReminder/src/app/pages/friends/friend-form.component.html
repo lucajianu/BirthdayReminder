@@ -1,0 +1,133 @@
+<div class="form-wrapper">
+
+  <!-- Friend details card -->
+  <mat-card>
+    <mat-card-header>
+      <mat-icon mat-card-avatar color="primary">{{ isEdit ? 'edit' : 'person_add' }}</mat-icon>
+      <mat-card-title>{{ isEdit ? 'Edit Friend' : 'Add Friend' }}</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Name</mat-label>
+          <input matInput formControlName="name" placeholder="e.g. John Smith" />
+          <mat-error *ngIf="form.get('name')?.invalid">Name is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Birthday</mat-label>
+          <input matInput [matDatepicker]="picker" formControlName="birthDate" />
+          <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker startView="multi-year"></mat-datepicker>
+          <mat-error *ngIf="form.get('birthDate')?.invalid">Birthday is required</mat-error>
+        </mat-form-field>
+
+        <p class="error-msg" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+        <div class="form-actions">
+          <a mat-button routerLink="/friends">Cancel</a>
+          <button mat-raised-button color="primary" type="submit" [disabled]="loading">
+            {{ loading ? 'Saving...' : (isEdit ? 'Save Changes' : 'Add Friend') }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Gifts section — shown once friend exists -->
+  <mat-card *ngIf="isEdit" style="margin-top:24px;">
+    <mat-card-header>
+      <mat-icon mat-card-avatar>card_giftcard</mat-icon>
+      <mat-card-title>Gift History</mat-card-title>
+      <mat-card-subtitle>Track what you gave and received</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+
+      <!-- Existing gifts list -->
+      <div *ngFor="let gift of gifts" class="gift-row">
+        <div class="gift-info">
+          <mat-icon [color]="gift.direction === 'TheyGaveMe' ? 'accent' : 'primary'">
+            {{ gift.direction === 'TheyGaveMe' ? 'south_west' : 'north_east' }}
+          </mat-icon>
+          <div>
+            <strong>{{ gift.name }}</strong>
+            <span class="gift-meta">
+              {{ gift.direction === 'TheyGaveMe' ? 'They gave you' : 'You gave them' }}
+              &middot; ${{ gift.estimatedValue | number:'1.2-2' }}
+            </span>
+          </div>
+        </div>
+        <button mat-icon-button color="warn" (click)="deleteGift(gift)" title="Delete">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+
+      <p *ngIf="gifts.length === 0" class="empty-gifts">No gifts recorded yet.</p>
+
+      <div class="totals" *ngIf="gifts.length > 0">
+        <span>They gave you: <strong>${{ totalTheyGaveMe | number:'1.2-2' }}</strong></span>
+        <span>You gave them: <strong>${{ totalIGaveThem | number:'1.2-2' }}</strong></span>
+      </div>
+
+      <mat-divider style="margin:16px 0;"></mat-divider>
+
+      <!-- Add gift form -->
+      <h3 style="margin-bottom:12px;">Add a Gift</h3>
+      <form [formGroup]="giftForm" (ngSubmit)="addGift()">
+        <div class="gift-form-row">
+          <mat-form-field appearance="outline" style="flex:2;">
+            <mat-label>Gift name</mat-label>
+            <input matInput formControlName="name" placeholder="e.g. Vinyl record, Book, Cash" />
+            <mat-error *ngIf="giftForm.get('name')?.invalid">Required</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" style="flex:1;">
+            <mat-label>Direction</mat-label>
+            <mat-select formControlName="direction">
+              <mat-option value="TheyGaveMe">They gave me</mat-option>
+              <mat-option value="IGaveThem">I gave them</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" style="flex:1;">
+            <mat-label>Value ($)</mat-label>
+            <input matInput type="number" formControlName="estimatedValue" min="0" step="0.01" />
+            <mat-icon matPrefix>attach_money</mat-icon>
+          </mat-form-field>
+        </div>
+
+        <!-- Price estimate -->
+        <div class="estimate-row">
+          <button mat-stroked-button type="button"
+                  (click)="estimatePrice()"
+                  [disabled]="estimating || !giftForm.get('name')?.value">
+            <mat-icon>search</mat-icon>
+            {{ estimating ? 'Searching...' : 'Look up price online' }}
+          </button>
+        </div>
+
+        <!-- Price suggestions -->
+        <div *ngIf="priceSuggestions.length > 0" class="suggestions">
+          <p style="font-size:13px; color:#555; margin-bottom:8px;">Click a price to use it:</p>
+          <div *ngFor="let s of priceSuggestions" class="suggestion-chip" (click)="applySuggestion(s)">
+            <span class="suggestion-price">{{ s.price }}</span>
+            <span class="suggestion-title">{{ s.title | slice:0:50 }}{{ s.title.length > 50 ? '...' : '' }}</span>
+            <span class="suggestion-source">{{ s.source }}</span>
+          </div>
+        </div>
+
+        <p *ngIf="estimateError" class="error-msg">{{ estimateError }}</p>
+
+        <button mat-raised-button color="accent" type="submit"
+                [disabled]="giftForm.invalid || addingGift"
+                style="margin-top:12px;">
+          <mat-icon>add</mat-icon>
+          {{ addingGift ? 'Adding...' : 'Add Gift' }}
+        </button>
+      </form>
+
+    </mat-card-content>
+  </mat-card>
+
+</div>
